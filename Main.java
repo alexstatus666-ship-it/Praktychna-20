@@ -69,6 +69,57 @@ public class Main {
         }
     }
 
+    static void mergeSort(int[] a, boolean up) {
+        merge(a, new int[a.length], 0, a.length, up);
+    }
+
+    static void merge(int[] a, int[] temp, int left, int right, boolean up) {
+        if (right - left < 2) return;
+        int mid = left + (right - left) / 2;
+        merge(a, temp, left, mid, up);
+        merge(a, temp, mid, right, up);
+        int i = left, j = mid;
+        for (int k = left; k < right; k++) {
+            if (j == right || (i < mid && !after(a[i], a[j], up))) {
+                temp[k] = a[i++];
+            } else {
+                temp[k] = a[j++];
+            }
+        }
+        System.arraycopy(temp, left, a, left, right - left);
+    }
+
+    static void counting(int[] a, boolean up) {
+        if (a.length < 2) return;
+        int min = a[0], max = a[0];
+        for (int x : a) {
+            min = Math.min(min, x);
+            max = Math.max(max, x);
+        }
+        long range = (long) max - min + 1;
+        if (range > 1_000_000) {
+            // Для розрідженого діапазону зберігаємо лише наявні значення.
+            java.util.TreeMap<Integer, Integer> counts = new java.util.TreeMap<>();
+            for (int x : a) counts.merge(x, 1, Integer::sum);
+            int pos = up ? 0 : a.length - 1;
+            for (int x : counts.keySet()) {
+                int count = counts.get(x);
+                for (int i = 0; i < count; i++) {
+                    a[pos] = x;
+                    pos += up ? 1 : -1;
+                }
+            }
+            return;
+        }
+        int[] counts = new int[(int) range];
+        for (int x : a) counts[x - min]++;
+        int pos = 0;
+        for (int i = 0; i < counts.length; i++) {
+            int index = up ? i : counts.length - 1 - i;
+            for (int j = 0; j < counts[index]; j++) a[pos++] = min + index;
+        }
+    }
+
     interface Sort {
         void run(int[] a, boolean up);
     }
@@ -89,7 +140,7 @@ public class Main {
 
     public static void main(String[] args) {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
-        System.out.println("=== Практична №20 | Сортування масиву ===");
+        System.out.println("=== Практична №21 | Сортування масиву ===");
         try {
             int size = number("Кількість елементів (1–50000): ", 1, 50000);
             int min = number("Мінімум: ", Integer.MIN_VALUE, Integer.MAX_VALUE);
@@ -103,6 +154,8 @@ public class Main {
             measure("Бульбашкою", original, up, Main::bubble);
             measure("Вставками", original, up, Main::insertion);
             measure("Вибором", original, up, Main::selection);
+            measure("Злиттям", original, up, Main::mergeSort);
+            measure("Підрахунками", original, up, Main::counting);
         } catch (EOFException e) {
             System.out.println("Введення завершено.");
         } catch (IOException e) {
