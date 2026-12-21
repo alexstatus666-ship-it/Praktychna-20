@@ -120,6 +120,30 @@ public class Main {
         }
     }
 
+    static void quickSort(int[] a, boolean up) {
+        quick(a, 0, a.length - 1, up);
+    }
+
+    static void quick(int[] a, int left, int right, boolean up) {
+        while (left < right) {
+            int pivot = a[left + (right - left) / 2];
+            int i = left, j = right;
+            while (i <= j) {
+                while (after(pivot, a[i], up)) i++;
+                while (after(a[j], pivot, up)) j--;
+                if (i <= j) swap(a, i++, j--);
+            }
+            // Рекурсивно обробляємо меншу частину, щоб обмежити глибину стеку.
+            if (j - left < right - i) {
+                quick(a, left, j, up);
+                left = i;
+            } else {
+                quick(a, i, right, up);
+                right = j;
+            }
+        }
+    }
+
     interface Sort {
         void run(int[] a, boolean up);
     }
@@ -140,7 +164,7 @@ public class Main {
 
     public static void main(String[] args) {
         System.setOut(new PrintStream(System.out, true, StandardCharsets.UTF_8));
-        System.out.println("=== Практична №21 | Сортування масиву ===");
+        System.out.println("=== Практична №22 | Сортування масиву ===");
         try {
             int size = number("Кількість елементів (1–50000): ", 1, 50000);
             int min = number("Мінімум: ", Integer.MIN_VALUE, Integer.MAX_VALUE);
@@ -156,6 +180,7 @@ public class Main {
             measure("Вибором", original, up, Main::selection);
             measure("Злиттям", original, up, Main::mergeSort);
             measure("Підрахунками", original, up, Main::counting);
+            measure("Швидке сортування", original, up, Main::quickSort);
         } catch (EOFException e) {
             System.out.println("Введення завершено.");
         } catch (IOException e) {
